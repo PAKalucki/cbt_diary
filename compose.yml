@@ -1,0 +1,22 @@
+services:
+  diary:
+    build: .
+    environment:
+      DIARY_LOCAL: "1"
+    ports:
+      - "127.0.0.1:${DIARY_PORT:-8092}:8000"
+    volumes:
+      - entries:/data
+      - keys:/keys
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    ulimits:
+      core: 0
+    restart: unless-stopped
+volumes:
+  entries:
+  keys:

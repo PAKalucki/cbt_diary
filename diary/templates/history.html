@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block head %}<script defer src="/static/history.js"></script>{% endblock %}
+{% block content %}
+<div class="row intro"><h1>{% if flag %}Do omówienia{% else %}Historia{% endif %}</h1><a class="link" href="/">＋ Nowy wpis</a></div>
+<div id="results">
+<form method="post" autocomplete="off" class="filters">
+  {% csrf_token %}
+  <label>Od<input type="date" name="start" value="{{ filters.start }}"></label>
+  <label>Do<input type="date" name="end" value="{{ filters.end }}"></label>
+  <label>Emocja<input type="search" name="search" maxlength="60" value="{{ filters.search }}" placeholder="np. radość" spellcheck="false"></label>
+  <button class="primary">Filtruj</button>
+  <a class="link" href="{{ request.path }}">Wyczyść</a>
+  {% if page.has_other_pages %}
+    <div class="row pages">
+      {% if page.has_previous %}<button name="page" value="{{ page.previous_page_number }}">← Nowsze</button>{% endif %}
+      <span>{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<button name="page" value="{{ page.next_page_number }}">Starsze →</button>{% endif %}
+    </div>
+  {% endif %}
+</form>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<p class="muted total" role="status">{{ count }}</p>
+{% include "entries.html" with entries=page %}
+</div>
+<p id="filter-error" role="alert" hidden>Nie udało się odświeżyć listy. Spróbuj ponownie.</p>
+{% endblock %}

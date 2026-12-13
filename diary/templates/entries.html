@@ -1,0 +1,12 @@
+<div class="entries">
+{% for item in entries %}
+  {% if page %}{% ifchanged item.at.date %}<h3>{{ item.at|date:"l, j E Y"|capfirst }}</h3>{% endifchanged %}{% endif %}
+  <a class="entry" href="{% url 'entry' item.id %}">
+    <time datetime="{{ item.at|date:'c' }}">{{ item.at|date:"H:i" }}</time>
+    {% for f in item.feelings %}<b><span class="dot {{ f.family }}"></span>{{ f.label }} {{ f.score }}/10</b>{% endfor %}
+    <small>{% if item.has_cbt %}Zapis myśli {% endif %}{% if item.flag %}{% if item.has_cbt %}· {% endif %}Do omówienia {% endif %}›</small>
+  </a>
+{% empty %}
+  <p class="empty">{% if flag %}Tutaj znajdziesz wpisy oznaczone do omówienia na sesji.{% elif page %}Brak wpisów w tym zakresie.{% else %}Nie ma jeszcze wpisów na dziś.{% endif %}</p>
+{% endfor %}
+</div>

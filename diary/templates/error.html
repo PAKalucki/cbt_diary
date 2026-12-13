@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="welcome"><div class="panel">
+  <h2>{% if status == 404 %}Nie znaleziono wpisu{% elif status == 403 %}Odśwież sesję{% else %}Nie udało się otworzyć dziennika{% endif %}</h2>
+  <p>{% if status == 500 %}Sprawdź połączenie z bazą danych i klucze szyfrowania.{% else %}Wróć do dziennika i spróbuj ponownie.{% endif %}</p>
+  <a class="link" href="/">Wróć do dziennika</a>
+</div></section>
+{% endblock %}

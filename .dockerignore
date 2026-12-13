@@ -1,0 +1,17 @@
+**
+!Dockerfile
+!pyproject.toml
+!uv.lock
+!manage.py
+!config/
+!config/*.py
+!diary/
+!diary/**/*.py
+!diary/templates/*.html
+!diary/static/*.css
+!diary/static/*.js
+!scripts/
+!scripts/keys.py
+!scripts/start.sh
+**/__pycache__/
+**/*.pyc
