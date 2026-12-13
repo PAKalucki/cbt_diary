@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Dziennik emocji · Podgląd projektu</title>
+<style>
+  :root { --ink:#213f38; --muted:#546961; --line:#dce1d8; --green:#245545; --paper:#fffefa }
+  * { box-sizing:border-box }
+  body { margin:0; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); color:var(--ink); background:#f6f5ee; font:16px/1.45 system-ui,sans-serif }
+  main { width:min(100% - 48px,1040px); margin:auto; padding-bottom:40px }
+  header,.row,.switch,.entry,.day,.demo { display:flex; align-items:center; gap:12px }
+  header,.row,.day { justify-content:space-between }
+  header { padding:22px 0; border-bottom:1px solid var(--line) }
+  .brand { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:650; letter-spacing:-.6px }
+  .demo { gap:8px; color:var(--muted); font-size:14px }
+  .demo:before { content:""; border-radius:50%; width:8px; height:8px; background:#b1682f }
+  h1,h2,p { margin:0 }
+  h1,h2 { font-family:Georgia,serif; font-weight:normal; line-height:1.13 }
+  h1 { font-size:clamp(34px,4.6vw,52px); letter-spacing:-1.6px }
+  h2 { font-size:31px; letter-spacing:-.6px }
+  .intro { padding:30px 0 24px; flex-wrap:wrap }
+  .time { font-size:15px; color:var(--muted); font-variant-numeric:tabular-nums }
+  button,label,summary,.sector { cursor:pointer; touch-action:manipulation }
+  button { font:inherit; font-weight:550; color:inherit; background:var(--paper); border:1px solid #cbd6cc; border-radius:14px; min-height:44px; padding:7px 13px }
+  button:hover:not(:disabled),button[aria-pressed=true] { border-color:var(--green); background:#e2eee5 }
+  button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--green) }
+  :focus-visible { outline:3px solid #1b608f; outline-offset:3px }
+  .layout { display:grid; grid-template-columns:1fr 1.15fr; align-items:start; gap:36px }
+  .left { display:grid; justify-items:center; gap:18px; padding-top:6px; min-width:0 }
+  .switch { background:#e9ebe3; padding:4px; border-radius:32px; gap:1px }
+  .switch button { padding:8px 18px; background:none; border:none; font-size:14px; border-radius:32px }
+  .switch button[aria-pressed=true] { background:var(--paper); box-shadow:0 1px 5px #213f381a }
+  #wheel { display:block; width:min(100%,426px); overflow:visible }
+  .sector path { stroke:#f6f5ee; stroke-width:4; stroke-linejoin:round }
+  .sector:hover path { stroke-width:2 }
+  .sector[aria-pressed=true] path,.sector:focus-visible path { stroke:#23473f; stroke-width:4 }
+  .sector text { font-size:16px; font-weight:650; fill:#233831; pointer-events:none; text-anchor:middle; dominant-baseline:middle }
+  .sector .tick { font-size:21px }
+  .sector:focus-visible { outline:none }
+  #list { display:grid; gap:10px; grid-template-columns:1fr 1fr; width:100%; padding:16px 0 }
+  #list button { display:flex; gap:10px; align-items:center; border-radius:12px; text-align:left }
+  .dot { width:13px; height:13px; display:inline-block; flex:none; border-radius:50%; background:var(--swatch) }
+  .panel { background:var(--paper); border:1px solid var(--line); border-radius:28px; padding:28px 30px; box-shadow:0 8px 30px #213f3806; min-width:0 }
+  #previous:empty { display:none }
+  .muted,small { color:var(--muted); font-size:14px }
+  .choices { display:flex; flex-wrap:wrap; gap:7px; margin-top:14px }
+  .choices button { font-size:14px; border-radius:25px }
+  .panel h2 { margin-bottom:6px }
+  #previous:not(:empty) { margin:0 0 18px }
+  .sub { font-size:16px; font-weight:650 }
+  .rating { margin:23px 0 8px }
+  #score { font-weight:600; color:var(--green); white-space:nowrap }
+  #ratings { display:grid; gap:3px; grid-template-columns:repeat(10,1fr) }
+  #ratings,#save { scroll-margin-bottom:max(16px,env(safe-area-inset-bottom)) }
+  #ratings button { padding:0; font-variant-numeric:tabular-nums; border-radius:11px; height:46px }
+  #ratings button[aria-pressed=true],.primary,.primary:hover:not(:disabled) { color:white; background:var(--green); border-color:var(--green) }
+  .scale { margin-top:6px; font-size:13px; color:var(--muted) }
+  .link { padding:4px 0; border:0; font-size:14px; color:var(--green); background:transparent }
+  .link:enabled:hover { background:transparent; text-decoration:underline }
+  button:disabled { opacity:.5; cursor:default }
+  .primary { width:100%; padding:14px 18px; border-radius:15px; font-size:16px; margin-top:12px }
+  details { border-block:1px solid var(--line); padding:4px 0; margin:4px 0 7px }
+  summary { padding:11px 0; font-weight:600; font-size:15px }
+  summary small { font-weight:400 }
+  .prompts { padding-bottom:8px; font-size:14px }
+  .prompts ol { padding-left:22px; margin:10px 0 }
+  .prompts li { padding:3px 0 }
+  label { display:flex; align-items:center; gap:10px; font-size:15px; min-height:44px }
+  input { margin:0; width:20px; height:20px; accent-color:var(--green) }
+  .day { margin:32px 0 14px; align-items:baseline }
+  .day h2 { font-size:29px }
+  .day small { margin-left:9px; font-family:system-ui,sans-serif; letter-spacing:0 }
+  .entries { display:grid; gap:9px }
+  .entry { background:var(--paper); border-radius:16px; padding:16px 20px; border:1px solid var(--line); flex-wrap:wrap }
+  .entry time { color:var(--muted); font-size:15px; margin-right:12px }
+  .entry b { display:flex; align-items:center; gap:8px; font-weight:600 }
+  .entry small { margin-left:auto; color:var(--green) }
+  #status { font-size:14px; color:var(--green) }
+  #status:not(:empty) { margin:4px 0 12px }
+  footer { margin-top:20px; font-size:13px; color:var(--muted) }
+  [hidden] { display:none !important }
+  @media(max-width:1080px) {
+    .layout { gap:22px; grid-template-columns:1fr 1.13fr }
+    #ratings { grid-template-columns:repeat(5,1fr); gap:7px }
+    .panel { padding:22px }
+  }
+  @media(max-width:750px) {
+    main { width:min(100% - 28px,480px) }
+    header { padding:10px 0 }
+    .intro { padding:14px 0 10px; display:block }
+    .time { margin-top:6px; font-size:14px }
+    .layout { grid-template-columns:minmax(0,1fr); gap:12px }
+    .left { gap:7px; padding:0 }
+    .panel { padding:16px; border-radius:20px }
+    .panel h2 { font-size:25px }
+    .demo { font-size:12px; text-align:right; line-height:1.3; max-width:100px }
+    .brand { font-size:16px; gap:6px; line-height:1.2 }
+    #list button { gap:6px; padding:6px; font-size:14px }
+    #wheel { max-width:clamp(296px,38svh,356px) }
+    .sector text { font-size:17px }
+    .rating { margin-top:14px }
+    .choices { margin-top:10px }
+    .choices button { padding:6px 10px }
+    .primary { margin-top:6px }
+    .entry { gap:8px; padding:15px; font-size:14px }
+    .entry time { margin-right:4px }
+    .day { margin-top:23px }
+  }
+  @media(max-height:500px) and (min-width:650px) {
+    main { width:min(100% - 28px,960px) }
+    header { padding:6px 0 }
+    .intro { display:flex; padding:9px 0 }
+    h1 { font-size:28px }
+    .layout { grid-template-columns:minmax(0,1fr) minmax(290px,1.3fr); gap:14px }
+    .left { gap:6px; padding:0 }
+    #wheel { max-width:330px }
+    .panel { padding:16px }
+    #list button { font-size:14px; padding:6px; gap:4px }
+    #list { gap:5px }
+  }
+</style>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <g fill="none" stroke="#29614e" stroke-width="1.7">
+          <ellipse cx="18" cy="18" rx="6" ry="16"/>
+          <ellipse cx="18" cy="18" rx="6" ry="16" transform="rotate(45 18 18)"/>
+          <ellipse cx="18" cy="18" rx="6" ry="16" transform="rotate(90 18 18)"/>
+          <ellipse cx="18" cy="18" rx="6" ry="16" transform="rotate(135 18 18)"/>
+        </g><circle cx="18" cy="18" r="5" fill="#f3ce78"/>
+      </svg>
+      Dziennik emocji
+    </div>
+    <span class="demo">Podgląd bez&nbsp;zapisu</span>
+  </header>
+  <div class="row intro">
+    <h1>Co teraz czujesz?</h1>
+    <p class="time">Niedziela, 13 grudnia 2026 · <time id="clock">19:40</time></p>
+  </div>
+  <div class="layout">
+    <div class="left">
+      <div class="switch" role="group" aria-label="Sposób wyboru emocji">
+        <button id="w" aria-pressed="true">Koło emocji</button>
+        <button id="l" aria-pressed="false">Lista</button>
+      </div>
+      <svg id="wheel" viewBox="0 0 440 440" role="group" aria-label="Wybierz emocję">
+        <circle cx="220" cy="220" r="68" fill="#fffefa" />
+        <g fill="none" stroke="#356250" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+          <path d="M182 231q38 -18 76 0 M189 240q31 -13 62 0 M200 249q20 -7 40 0"/>
+          <path d="M200 220a20 20 0 0 1 40 0" fill="#f5d686" stroke="none"/>
+          <path d="M220 181v9 M194 189l6 7 M246 189l-6 7 M182 209l9 3 M258 209l-9 3"/>
+        </g>
+      </svg>
+      <div id="list" hidden role="group" aria-label="Wybierz emocję z listy"></div>
+    </div>
+    <section class="panel" aria-label="Przykładowy wpis">
+      <div class="choices" id="previous"></div>
+      <h2 id="emotion" aria-live="polite">Wybierz emocję</h2>
+      <p class="muted" id="hint">Zacznij od słowa, które najlepiej pasuje.</p>
+      <div class="choices" id="words" hidden></div>
+      <button id="more" class="link" aria-expanded="false" hidden>Więcej słów</button>
+      <div class="row rating"><span class="sub">Jak silna jest ta emocja?</span><span id="score">– / 10</span></div>
+      <div id="ratings" role="group" aria-label="Siła emocji od 1 do 10"></div>
+      <div class="row scale"><span>Ledwo wyczuwalna</span><span>Bardzo silna</span></div>
+      <button class="link" id="add" disabled>＋ Dodaj kolejną emocję</button>
+      <details>
+        <summary>Zapis myśli &nbsp; <small>opcjonalnie</small></summary>
+        <div class="prompts">
+          <p class="muted">Podgląd pytań. Odpowiedzi będzie można dodać także później.</p>
+          <ol>
+            <li>Co się wydarzyło?</li>
+            <li>Jakie emocje pojawiły się wtedy?</li>
+            <li>Co przychodzi mi do głowy w tej sytuacji?</li>
+            <li>Jakie fakty przemawiają za tą myślą?</li>
+            <li>Jakie fakty jej przeczą?</li>
+            <li>Jak jeszcze mogę spojrzeć na tę sytuację?</li>
+            <li>Co czuję teraz?</li>
+          </ol>
+        </div>
+      </details>
+      <label><input id="mark" type="checkbox" autocomplete="off">Do omówienia na sesji</label>
+      <button class="primary" id="save" disabled>Zapisz wpis w podglądzie</button>
+    </section>
+  </div>
+  <section id="today" aria-labelledby="heading">
+    <div class="day">
+      <h2 id="heading" tabindex="-1">Dzisiaj<small id="count"></small></h2>
+      <button class="link" id="reset">Przywróć przykład</button>
+    </div>
+    <p role="status" id="status"></p>
+    <div class="entries" id="entries"></div>
+  </section>
+  <footer>Makieta z przykładowym dniem. Wszystkie zmiany znikną po odświeżeniu strony. Podgląd działa lokalnie i nie wysyła danych.</footer>
+</main>
+<script>
+  const groups = [
+    ["Zaskoczenie", "#f7c29f", "Zdziwienie", "Oszołomienie", "Ciekawość", "Zdumienie", "Niedowierzanie", "Dezorientacja", "Zaintrygowanie", "Osłupienie", "Konsternacja", "Miłe zaskoczenie"],
+    ["Złość", "#f2a99a", "Irytacja", "Frustracja", "Gniew", "Zniecierpliwienie", "Oburzenie", "Uraza", "Rozdrażnienie", "Rozgoryczenie", "Zazdrość", "Zawiść", "Poczucie niesprawiedliwości", "Wściekłość", "Furia"],
+    ["Wstręt", "#e8b6cc", "Niechęć", "Odraza", "Obrzydzenie", "Niesmak", "Awersja", "Pogarda", "Wstręt do siebie", "Odraza moralna"],
+    ["Wstyd", "#d2bde4", "Zakłopotanie", "Zażenowanie", "Zawstydzenie", "Skrępowanie", "Upokorzenie", "Poczucie winy", "Onieśmielenie", "Wyrzuty sumienia", "Poczucie niższości", "Wstyd za kogoś", "Poczucie nieadekwatności"],
+    ["Smutek", "#b3cee9", "Żal", "Tęsknota", "Przygnębienie", "Samotność", "Rozczarowanie", "Bezradność", "Przykrość", "Zranienie", "Poczucie straty", "Poczucie odrzucenia", "Pustka", "Melancholia", "Nostalgia", "Przytłoczenie", "Rozpacz"],
+    ["Lęk", "#a5d2cd", "Niepokój", "Obawa", "Panika", "Napięcie", "Niepewność", "Strach", "Stres", "Zdenerwowanie", "Trema", "Zmartwienie", "Poczucie zagrożenia", "Bezsilność", "Przerażenie", "Trwoga"],
+    ["Spokój", "#c2dba8", "Ulga", "Odprężenie", "Zadowolenie", "Ukojenie", "Swoboda", "Poczucie bezpieczeństwa", "Ufność", "Błogość", "Wyciszenie", "Lekkość", "Akceptacja"],
+    ["Radość", "#f5d686", "Zachwyt", "Duma", "Wdzięczność", "Entuzjazm", "Nadzieja", "Ekscytacja", "Rozbawienie", "Satysfakcja", "Czułość", "Miłość", "Szczęście", "Wzruszenie", "Poczucie bliskości", "Euforia"]
+  ];
+  const byId = id => document.getElementById(id);
+  const el = (type, text = "") => {
+    const node = document.createElement(type);
+    node.textContent = text;
+    return node;
+  };
+  const button = (label, action) => {
+    const node = el("button", label);
+    node.onclick = action;
+    return node;
+  };
+  const svg = (type, attrs) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg",type);
+    for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+    return node;
+  };
+  const dot = i => {
+    const node = el("span");
+    node.className = "dot";
+    node.style.setProperty("--swatch",groups[i][1]);
+    return node;
+  };
+  const pressed = (node,state) => node.setAttribute("aria-pressed",state);
+  function revealOnTouch(node) {
+    if (matchMedia("(pointer:coarse)").matches && node.getBoundingClientRect().bottom > innerHeight) {
+      node.scrollIntoView({block:"end",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
+    }
+  }
+  const point = (angle,r) => [220+r*Math.sin(angle),220-r*Math.cos(angle)];
+  let active, word, rating, previous, entries, expanded;
+  byId("more").onclick=()=>{ expanded=!expanded; update(); };
+  const sectors = groups.map(([name,color], i) => {
+    const angle = i*Math.PI/4, half = Math.PI/8;
+    const start = angle-half, end = angle+half;
+    const choose = event => {
+      expanded = false;
+      active = i;
+      word = name;
+      byId("words").replaceChildren(...groups[i].slice(2).map(text =>
+        button(text, () => { word = word === text ? name : text; update(); })
+      ));
+      update();
+      if (event.detail) revealOnTouch(byId("ratings"));
+    };
+    const group = svg("g",{class:"sector",tabindex:0,role:"button","aria-label":name});
+    const path = svg("path",{fill:color,d:[
+      "M",point(start,216),"A216 216 0 0 1",point(end,216),
+      "L",point(end,72),"A72 72 0 0 0",point(start,72),"Z"
+    ].join(" ")});
+    const [x,y] = point(angle,149);
+    const label = svg("text",{x,y});
+    label.textContent = name;
+    const [tx,ty] = point(angle,101);
+    const tick = svg("text",{x:tx,y:ty,class:"tick"});
+    group.append(path,label,tick);
+    group.addEventListener("click",choose);
+    group.addEventListener("keydown",ev=>{
+      if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); choose(ev); }
+    });
+    byId("wheel").append(group);
+    const item = button(name,choose);
+    item.prepend(dot(i));
+    byId("list").append(item);
+    return {group,item,tick};
+  });
+  const switchMode = list => {
+    byId("wheel").toggleAttribute("hidden",list);
+    byId("list").hidden = !list;
+    pressed(byId("w"),!list);
+    pressed(byId("l"),list);
+  };
+  byId("w").onclick = () => switchMode(false);
+  byId("l").onclick = () => switchMode(true);
+  for (let i=1;i<=10;i++) byId("ratings").append(button(i,()=>{rating=i;update();}));
+
+  function update() {
+    sectors.forEach(({group,item,tick},i)=>{
+      pressed(group,active===i);
+      pressed(item,active===i);
+      tick.textContent = active===i ? "✓" : "";
+    });
+    byId("emotion").textContent = word || (previous.length ? "Co jeszcze czujesz?" : "Wybierz emocję");
+    byId("hint").textContent = word ? "Jeśli chcesz, wybierz dokładniejsze słowo." : "Zacznij od słowa, które najlepiej pasuje.";
+    byId("words").hidden = !word;
+    let hiddenCount=0;
+    Array.from(byId("words").children).forEach((node,index)=>{
+      pressed(node,word===node.textContent);
+      node.hidden=!expanded && index>=6 && word!==node.textContent;
+      if(node.hidden) hiddenCount++;
+    });
+    byId("more").hidden=!word;
+    byId("more").setAttribute("aria-expanded",Boolean(expanded));
+    byId("more").textContent=expanded?"Pokaż mniej":"Więcej słów (+"+hiddenCount+")";
+    for (const node of byId("ratings").children) pressed(node,rating===Number(node.textContent));
+    byId("score").textContent = (rating || "–") + " / 10";
+    const duplicate = previous.some(item=>item.word===word);
+    if (duplicate) byId("hint").textContent = "Ta emocja jest już we wpisie. Wybierz inne słowo.";
+    byId("add").disabled = duplicate || !word || !rating;
+    byId("save").disabled = duplicate || !(word && rating || previous.length && !word && !rating);
+    byId("previous").replaceChildren(...previous.map((item,i)=>{
+      const node = button(item.word+" "+item.rating+"/10 ×",()=>{previous.splice(i,1);update();});
+      node.setAttribute("aria-label","Usuń emocję "+item.word);
+      return node;
+    }));
+  }
+  byId("ratings").addEventListener("click",event=>{
+    if (event.detail && !byId("save").disabled) revealOnTouch(byId("save"));
+  });
+  function clearSelection() {
+    active=null;
+    word="";
+    rating=0;
+    update();
+  }
+  byId("add").onclick = ()=>{
+    previous.push({active,word,rating});
+    clearSelection();
+    const first = byId("list").hidden ? sectors[0].group : sectors[0].item;
+    first.focus({preventScroll:true});
+    document.querySelector(".left").scrollIntoView({block:"nearest"});
+  };
+  function renderDay() {
+    const n = entries.length;
+    const suffix = n===1 ? "wpis" : (n%10>=2 && n%10<=4 && !(n%100>=12 && n%100<=14) ? "wpisy" : "wpisów");
+    byId("count").textContent = n+" "+suffix;
+    byId("entries").replaceChildren(...entries.map(entry=>{
+      const row = el("div");
+      row.className = "entry";
+      row.append(el("time",entry.time));
+      for (const item of entry.feelings) {
+        const name = el("b",item.word+" "+item.rating+"/10");
+        name.prepend(dot(item.active));
+        row.append(name);
+      }
+      if (entry.mark) row.append(el("small","Do omówienia"));
+      return row;
+    }));
+    previous=[];
+    byId("mark").checked=false;
+    document.querySelector("details").open=false;
+    clearSelection();
+  }
+  byId("save").onclick = ()=>{
+    if (word) previous.push({active,word,rating});
+    entries.unshift({time:byId("clock").textContent,feelings:previous,mark:byId("mark").checked});
+    renderDay();
+    byId("status").textContent = "Dodano wpis do podglądu. Po odświeżeniu strony zniknie.";
+    byId("heading").focus({preventScroll:true});
+    byId("today").scrollIntoView({block:"nearest"});
+  };
+  function reset() {
+    entries = [
+      {time:"13:20",feelings:[{active:5,word:"Niepokój",rating:6}],mark:true},
+      {time:"08:15",feelings:[{active:6,word:"Spokój",rating:4}]}
+    ];
+    byId("status").textContent="";
+    renderDay();
+  }
+  byId("reset").onclick=reset;
+  reset();
+</script>
+</html>

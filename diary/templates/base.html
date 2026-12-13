@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5ee">
+  <title>Notes</title>
+  <link rel="stylesheet" href="/static/diary.css">
+  {% if user.is_authenticated %}<script defer src="/static/session.js"></script>{% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+<main>
+{% if user.is_authenticated %}
+  <header>
+    <a class="brand" href="/">{% include "flower.html" %}Dziennik emocji</a>
+    <nav aria-label="Dziennik">
+      <a href="/" {% if request.path == "/" %}aria-current="page"{% endif %}>Nowy wpis</a>
+      <a href="{% url 'history' %}" {% if request.path == "/historia/" %}aria-current="page"{% endif %}>Historia</a>
+      <a href="{% url 'review' %}" {% if flag %}aria-current="page"{% endif %}>Do omówienia</a>
+    </nav>
+    <form method="post" id="lock" action="{% url 'lock' %}">{% csrf_token %}
+      <button><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>Zablokuj</button>
+    </form>
+  </header>
+  <div id="warning" role="alert" hidden>Za chwilę nastąpi blokada. <button type="button" id="extend">Przedłuż sesję</button></div>
+  <noscript>Włącz JavaScript, aby korzystać z koła emocji i automatycznej blokady.</noscript>
+{% endif %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

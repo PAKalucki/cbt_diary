@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="welcome">
+  <div class="panel">
+    <div class="brand">{% include "flower.html" %} Dziennik emocji</div>
+    {% if setup %}
+      <h1>Twój prywatny dziennik</h1>
+      <p>Ustaw hasło do pierwszego logowania. Wybierz co najmniej 12 znaków.</p>
+    {% else %}
+      <h1>Witaj ponownie</h1>
+      <p>Wpisz hasło, aby otworzyć dziennik.</p>
+    {% endif %}
+    <form method="post" action="{% url 'unlock' %}">
+      {% csrf_token %}
+      <input type="hidden" name="username" autocomplete="username" value="owner">
+      <label>{% if setup %}Nowe hasło{% else %}Hasło{% endif %}
+        <input type="password" name="password" required autocomplete="{% if setup %}new-password{% else %}current-password{% endif %}" {% if setup %}minlength="12"{% endif %} maxlength="512">
+      </label>
+      {% if setup %}
+        <input type="hidden" name="setup" value="yes">
+        <label>Powtórz hasło<input type="password" name="again" required minlength="12" maxlength="512" autocomplete="new-password"></label>
+      {% endif %}
+      {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+      <button class="primary">{% if setup %}Ustaw hasło i otwórz{% else %}Odblokuj{% endif %}</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

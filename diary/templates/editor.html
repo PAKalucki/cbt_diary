@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block head %}<script defer src="/static/editor.js"></script>{% endblock %}
+{% block content %}
+{{ groups|json_script:"groups" }}
+{{ initial.feelings|json_script:"before" }}
+{{ initial.after|json_script:"after" }}
+<form action="{% url 'save' %}" id="editor" method="post" autocomplete="off">
+  {% csrf_token %}
+  <input type="hidden" name="id" value="{{ form_id }}">
+  <input type="hidden" name="revision" value="{{ entry.revision|default:0 }}">
+  <div class="row intro">
+    <h1>{% if entry %}Edytuj wpis{% else %}Co teraz czujesz?{% endif %}</h1>
+    <details class="date-picker">
+      <summary><span id="datetime">{{ when|date:"l, j E Y · H:i"|capfirst }}</span> <span aria-hidden="true">✎</span></summary>
+      <div class="date-edit">
+        <label>Data<input name="day" type="date" value="{{ when|date:'Y-m-d' }}" required></label>
+        <label>Godzina<input name="clock" type="time" value="{{ when|date:'H:i' }}" required></label>
+        <fieldset class="fold" hidden>
+          <legend>Ta godzina występuje dwa razy</legend>
+          <label><input type="radio" name="fold" value="0" {% if entry and not when.fold %}checked{% endif %}>Pierwsza · czas letni</label>
+          <label><input type="radio" name="fold" value="1" {% if entry and when.fold %}checked{% endif %}>Druga · czas zimowy</label>
+        </fieldset>
+        <p class="muted">Czas w Warszawie</p>
+        <button type="button" id="date-ok">Gotowe</button>
+      </div>
+    </details>
+  </div>
+  <div class="layout">
+    <section class="left" aria-label="Wybór emocji">
+      <div class="switch" role="group" aria-label="Sposób wyboru emocji">
+        <button type="button" id="show-wheel" aria-pressed="true">Koło emocji</button>
+        <button type="button" id="show-list" aria-pressed="false">Lista</button>
+      </div>
+      {% include "wheel.html" %}
+      <div id="list" hidden></div>
+      <div class="extra"><button type="button" id="custom">Inna emocja</button>
+        <button type="button" id="unknown">Trudno powiedzieć</button></div>
+    </section>
+    <section class="panel">
+      <div id="primary-picker">{% include "picker.html" %}</div>
+      <details class="note" {% if initial.note %}open{% endif %}>
+        <summary>Notatka</summary>
+        <textarea name="note" maxlength="6000" rows="3" placeholder="Co chcesz zapamiętać?" aria-label="Notatka" spellcheck="false">{{ initial.note }}</textarea>
+      </details>
+      <details class="cbt" {% if reflection %}open{% endif %}>
+        <summary>Zapis myśli <small>opcjonalnie</small></summary>
+        <p class="muted">Możesz wrócić do tych pytań później.</p>
+        {% for name,prompt,answer in prompts %}
+          <label>{{ prompt }}<textarea rows="2" name="{{ name }}" maxlength="6000" spellcheck="false">{{ answer }}</textarea></label>
+          {% if forloop.first %}<p class="sub">Jakie emocje pojawiły się wtedy?</p><p id="recap" class="muted"></p>{% endif %}
+        {% endfor %}
+        <h2>Co czuję teraz?</h2>
+        <p class="muted">Możesz ponownie ocenić emocje lub dodać inne. Wybierz 0, jeśli emocja minęła.</p>
+        <div id="reassessment">
+          <div class="chips repeat"></div>
+          <div class="options"></div>
+          <div class="extra"><button type="button" class="other">Inna emocja</button><button type="button" class="unsure">Trudno powiedzieć</button></div>
+          {% include "picker.html" %}
+        </div>
+      </details>
+      <label class="check"><input type="checkbox" name="flag" {% if initial.flag %}checked{% endif %}>Do omówienia na sesji</label>
+      <p id="form-error" role="alert" hidden></p>
+      <button class="primary save" disabled>{% if entry %}Zapisz zmiany{% else %}Zapisz wpis{% endif %}</button>
+      {% if entry %}
+        <div class="row edit-actions"><a class="link" href="{% url 'history' %}">Anuluj</a>
+          <button type="button" class="link danger" id="delete" data-url="{% url 'delete' entry.id %}">Usuń wpis</button></div>
+      {% endif %}
+    </section>
+  </div>
+</form>
+{% if not entry %}
+<div class="day"><h2>Dzisiaj <small>{{ count }}</small></h2><a class="link" href="{% url 'history' %}">Pełna historia →</a></div>
+{% include "entries.html" with entries=today %}
+{% endif %}
+{% endblock %}
