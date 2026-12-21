@@ -11,7 +11,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff>=0.13", "playwright>=1.55", "pytest>=8", "pytest-django>=4.11"]
+dev = ["ruff>=0.17.8", "playwright>=1.55", "pytest>=8", "pytest-django>=4.11"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.test_settings"
