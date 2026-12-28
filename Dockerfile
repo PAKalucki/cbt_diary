@@ -1,5 +1,5 @@
 FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
-FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+FROM python:3.13-slim-bookworm@sha256:e7eb637a371cde6969075753238611dfda78dc9eeea4b5790708ebf4f1addee7
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DIARY_DATA=/data DIARY_KEYS=/keys \
     PATH="/app/.venv/bin:${PATH}"
 WORKDIR /app
